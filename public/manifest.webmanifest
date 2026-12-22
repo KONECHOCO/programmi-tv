@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "CineGuide: Guida TV",
+  "short_name": "CineGuide",
+  "description": "La guida TV completa per 29 paesi: cosa c'è in TV adesso e stasera, promemoria e serie seguite.",
+  "lang": "it",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0d18",
+  "theme_color": "#0b0d18",
+  "categories": ["entertainment", "lifestyle"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
