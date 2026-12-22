@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Crown, Check, Loader2 } from 'lucide-react';
 import { useApp } from '../state/AppState';
-import { isNative, SITE_URL } from '../services/platform';
-import { buyPro, restorePro, subscribePurchases } from '../services/purchases';
+import { SITE_URL } from '../services/platform';
+import { buyPro, restorePro, subscribePurchases, purchasesSupported } from '../services/purchases';
 import { Sheet } from './ui';
 
 export default function ProSheet({ onClose }) {
@@ -42,7 +42,7 @@ export default function ProSheet({ onClose }) {
 
       {isPro ? (
         <div className="mt-8 p-4 rounded-2xl bg-surface border border-gold/50 text-center font-semibold">{t('proActive')}</div>
-      ) : !isNative ? (
+      ) : !purchasesSupported ? (
         <p className="mt-8 text-center text-sm text-muted">{t('proAppOnly')}</p>
       ) : (
         <>

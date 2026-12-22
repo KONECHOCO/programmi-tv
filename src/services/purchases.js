@@ -6,6 +6,14 @@ import { trackPurchase } from './referral';
 
 export const PRO_PRODUCT_ID = 'com.ikonet.cineguide.pro';
 
+// App del Microsoft Store (PWA): Pro = add-on Durable acquistato con la Digital Goods API di Edge.
+// Nel browser normale getDigitalGoodsService non esiste e il Pro non è acquistabile.
+export const MS_PRO_SKU = 'cineguide_pro';
+const MS_BILLING = 'https://store.microsoft.com/billing';
+const msStore = !isNative && typeof window !== 'undefined' && typeof window.getDigitalGoodsService === 'function';
+/** true se in questa installazione si può comprare il Pro (iOS, Android, Microsoft Store). */
+export const purchasesSupported = isNative || msStore;
+
 let store = null;
 // Vero solo tra "Acquista" e la conferma dello store: i ripristini non contano come nuovi acquisti
 let buying = false;
@@ -40,7 +48,37 @@ function refreshFromStore() {
   });
 }
 
+async function msService() {
+  return window.getDigitalGoodsService(MS_BILLING);
+}
+
+async function msOwned() {
+  const list = await (await msService()).listPurchases();
+  return list.some((p) => p.itemId === MS_PRO_SKU);
+}
+
+async function msRefresh() {
+  try {
+    const service = await msService();
+    const [details, owned] = await Promise.all([service.getDetails([MS_PRO_SKU]), msOwned()]);
+    const it = details?.[0];
+    const price = it?.price
+      ? new Intl.NumberFormat(undefined, { style: 'currency', currency: it.price.currency }).format(Number(it.price.value))
+      : null;
+    emit({ ready: true, owned, price, error: it ? null : 'unavailable' });
+  } catch (err) {
+    emit({ ready: true, error: err?.message || String(err) });
+  }
+}
+
+let msStarted = false;
 export async function initPurchases() {
+  if (msStore) {
+    if (msStarted) return;
+    msStarted = true;
+    await msRefresh();
+    return;
+  }
   if (!isNative || store) return;
   const Cdv = await waitForPlugin();
   if (!Cdv) {
@@ -74,7 +112,28 @@ export async function initPurchases() {
   refreshFromStore();
 }
 
+async function msBuy() {
+  emit({ busy: true, error: null });
+  const methods = [{ supportedMethods: MS_BILLING, data: { sku: MS_PRO_SKU } }];
+  let request;
+  try {
+    request = new PaymentRequest(methods);
+  } catch {
+    request = new PaymentRequest(methods, { total: { label: 'Total', amount: { currency: 'EUR', value: '0' } } });
+  }
+  try {
+    const response = await request.show();
+    if (response.complete) await response.complete('success');
+  } catch (err) {
+    emit({ busy: false, error: err?.name === 'AbortError' ? null : err?.message || String(err) });
+    return;
+  }
+  await msRefresh();
+  emit({ busy: false });
+}
+
 export async function buyPro() {
+  if (msStore) return msBuy();
   const offer = store?.get(PRO_PRODUCT_ID)?.getOffer();
   if (!offer) {
     emit({ error: 'unavailable' });
@@ -91,6 +150,12 @@ export async function buyPro() {
 }
 
 export async function restorePro() {
+  if (msStore) {
+    emit({ busy: true, error: null });
+    await msRefresh();
+    emit({ busy: false });
+    return;
+  }
   if (!store) return;
   emit({ busy: true, error: null });
   try {

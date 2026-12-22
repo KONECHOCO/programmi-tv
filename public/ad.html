@@ -1,0 +1,26 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex">
+  <base target="_blank">
+  <style>html,body{margin:0;padding:0;overflow:hidden;background:transparent}body>div{margin:0 auto}</style>
+  <!-- Banner Adsterra (sito konechoco.github.io) caricato in un iframe dalla versione web / Microsoft Store
+       di CineGuide (src/components/WebAdBanner.jsx): pagina del nostro dominio, così Adsterra riconosce il sito
+       e la variabile globale atOptions non tocca l'app. -->
+  <script>
+    (function () {
+      var units = {
+        'eb85c7113b36ef0d8060127f5e35b0f2': [320, 50],
+        '1ecb2b976322ab61548292237fc1b12d': [728, 90]
+      };
+      var key = new URLSearchParams(location.search).get('k');
+      var size = units[key];
+      if (!size) return;
+      window.atOptions = { key: key, format: 'iframe', width: size[0], height: size[1], params: {} };
+      document.write('<script data-cfasync="false" src="https://bauval.org/22/' + key + '"><\/script>');
+    })();
+  </script>
+</head>
+<body></body>
+</html>

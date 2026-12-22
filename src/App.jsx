@@ -22,6 +22,7 @@ import ProgramSheet from './components/ProgramSheet';
 import SettingsSheet from './components/SettingsSheet';
 import ProSheet from './components/ProSheet';
 import UpdateSheet from './components/UpdateSheet';
+import WebAdBanner, { webAdUnit } from './components/WebAdBanner';
 import { checkForUpdate, dismissUpdate, startUpdate } from './services/update';
 
 const TABS = [
@@ -47,6 +48,7 @@ export default function App() {
   const [toastState, setToastState] = useState(null);
   const [bannerHeight, setBannerHeight] = useState(0);
   const [update, setUpdate] = useState(null);
+  const [webAd, setWebAd] = useState(null); // banner Adsterra (sito e Microsoft Store)
 
   const toast = useCallback((text, long = false) => setToastState({ text, long, at: Date.now() }), []);
   const uiRef = useRef({});
@@ -148,6 +150,24 @@ export default function App() {
       if (s.owned) setIsPro(true);
     });
   }, [setIsPro]);
+
+  // Web / Microsoft Store: banner Adsterra al posto di AdMob, tolto con il Pro.
+  useEffect(() => {
+    if (isNative) return;
+    if (isPro) {
+      setWebAd(null);
+      setBannerHeight(0);
+      return;
+    }
+    const place = () => {
+      const unit = webAdUnit();
+      setWebAd(unit);
+      setBannerHeight(unit.height);
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [isPro]);
 
   useEffect(() => {
     if (!isNative) return;
@@ -328,6 +348,8 @@ export default function App() {
       </nav>
       {/* Riempie l'area sotto la barra (home indicator / banner) con lo stesso colore. */}
       <div className="fixed left-0 right-0 bottom-0 z-30 bg-bg" style={{ height: `calc(${bannerHeight}px + var(--safe-bottom))` }} />
+
+      {webAd && <WebAdBanner unit={webAd} />}
 
       {update && (
         <UpdateSheet
