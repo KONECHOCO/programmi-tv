@@ -21,6 +21,8 @@ import MineView from './components/MineView';
 import ProgramSheet from './components/ProgramSheet';
 import SettingsSheet from './components/SettingsSheet';
 import ProSheet from './components/ProSheet';
+import UpdateSheet from './components/UpdateSheet';
+import { checkForUpdate, dismissUpdate, startUpdate } from './services/update';
 
 const TABS = [
   { id: 'now', icon: Radio, label: 'tabNow' },
@@ -44,6 +46,7 @@ export default function App() {
   const [showPro, setShowPro] = useState(false);
   const [toastState, setToastState] = useState(null);
   const [bannerHeight, setBannerHeight] = useState(0);
+  const [update, setUpdate] = useState(null);
 
   const toast = useCallback((text, long = false) => setToastState({ text, long, at: Date.now() }), []);
   const uiRef = useRef({});
@@ -131,6 +134,12 @@ export default function App() {
   // Programma ambasciatori: invia dati solo se l'utente è arrivato da un invito
   useEffect(() => {
     initReferral().catch(() => {});
+  }, []);
+
+  // ─── Nuova versione: avviso (bloccante se la versione installata è sotto minVersion) ──
+  useEffect(() => {
+    const id = setTimeout(() => checkForUpdate().then(setUpdate).catch(() => {}), 4000); // dopo splash e consenso annunci
+    return () => clearTimeout(id);
   }, []);
 
   useEffect(() => {
@@ -319,6 +328,18 @@ export default function App() {
       </nav>
       {/* Riempie l'area sotto la barra (home indicator / banner) con lo stesso colore. */}
       <div className="fixed left-0 right-0 bottom-0 z-30 bg-bg" style={{ height: `calc(${bannerHeight}px + var(--safe-bottom))` }} />
+
+      {update && (
+        <UpdateSheet
+          t={t}
+          update={update}
+          onUpdate={() => startUpdate()}
+          onLater={() => {
+            dismissUpdate(update.version);
+            setUpdate(null);
+          }}
+        />
+      )}
 
       {openProgram && (
         <ProgramSheet

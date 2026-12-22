@@ -104,6 +104,6 @@ export function titleKey(title) {
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
     .replace(/\s*[-–:(].*(stag|season|staffel|temporada|saison|ep\.?|puntata).*$/i, '')
-    .replace(/[^a-z0-9]+/g, ' ')
+    .replace(/[^a-z0-9\u3040-\u30ff\u3400-\u9fff]+/g, ' ') // anche i titoli giapponesi
     .trim();
 }

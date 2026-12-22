@@ -1,7 +1,7 @@
 {
   "name": "cineguide",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.4",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -25,6 +25,7 @@
     "@capacitor/share": "^8.0.0",
     "@capacitor/splash-screen": "^8.0.0",
     "@capacitor/status-bar": "^8.0.0",
+    "@capawesome/capacitor-app-update": "^8.1.1",
     "cordova-plugin-purchase": "^13.18.0",
     "lucide-react": "^1.48.0",
     "react": "^19.2.8",

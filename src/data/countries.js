@@ -19,7 +19,20 @@ export const COUNTRIES = [
   { code: 'AR', flag: '🇦🇷', name: 'Argentina', lang: 'es', tz: 'America/Argentina/Buenos_Aires', sources: [`${EPGSHARE}AR1.xml.gz`] },
   { code: 'PT', flag: '🇵🇹', name: 'Portugal', lang: 'pt', tz: 'Europe/Lisbon', sources: [`${EPGSHARE}PT1.xml.gz`] },
   { code: 'BR', flag: '🇧🇷', name: 'Brasil', lang: 'pt', tz: 'America/Sao_Paulo', sources: [`${EPGSHARE}BR1.xml.gz`, `${EPGSHARE}BR2.xml.gz`] },
-  { code: 'NL', flag: '🇳🇱', name: 'Nederland', lang: 'en', tz: 'Europe/Amsterdam', sources: [`${EPGSHARE}NL1.xml.gz`] },
+  { code: 'NL', flag: '🇳🇱', name: 'Nederland', lang: 'nl', tz: 'Europe/Amsterdam', sources: [`${EPGSHARE}NL1.xml.gz`] },
+  // 1.0.4: nuovi paesi. `lineupOnly`: il feed contiene molti canali esteri/regionali, si mostrano solo quelli della lineup.
+  { code: 'PL', flag: '🇵🇱', name: 'Polska', lang: 'en', tz: 'Europe/Warsaw', sources: [`${EPGSHARE}PL1.xml.gz`], lineupOnly: true },
+  { code: 'SE', flag: '🇸🇪', name: 'Sverige', lang: 'en', tz: 'Europe/Stockholm', sources: [`${EPGSHARE}SE1.xml.gz`] },
+  { code: 'DK', flag: '🇩🇰', name: 'Danmark', lang: 'en', tz: 'Europe/Copenhagen', sources: [`${EPGSHARE}DK1.xml.gz`] },
+  { code: 'NO', flag: '🇳🇴', name: 'Norge', lang: 'en', tz: 'Europe/Oslo', sources: [`${EPGSHARE}NO1.xml.gz`], lineupOnly: true },
+  { code: 'FI', flag: '🇫🇮', name: 'Suomi', lang: 'en', tz: 'Europe/Helsinki', sources: [`${EPGSHARE}FI1.xml.gz`] },
+  { code: 'CL', flag: '🇨🇱', name: 'Chile', lang: 'es', tz: 'America/Santiago', sources: [`${EPGSHARE}CL1.xml.gz`] },
+  { code: 'CO', flag: '🇨🇴', name: 'Colombia', lang: 'es', tz: 'America/Bogota', sources: [`${EPGSHARE}CO1.xml.gz`] },
+  { code: 'PE', flag: '🇵🇪', name: 'Perú', lang: 'es', tz: 'America/Lima', sources: [`${EPGSHARE}PE1.xml.gz`], lineupOnly: true },
+  { code: 'NZ', flag: '🇳🇿', name: 'New Zealand', lang: 'en', tz: 'Pacific/Auckland', sources: [`${EPGSHARE}NZ1.xml.gz`] },
+  { code: 'ZA', flag: '🇿🇦', name: 'South Africa', lang: 'en', tz: 'Africa/Johannesburg', sources: [`${EPGSHARE}ZA1.xml.gz`] },
+  { code: 'IN', flag: '🇮🇳', name: 'India', lang: 'en', tz: 'Asia/Kolkata', sources: [`${EPGSHARE}IN4.xml.gz`, `${EPGSHARE}IN1.xml.gz`], lineupOnly: true },
+  { code: 'JP', flag: '🇯🇵', name: '日本', lang: 'ja', tz: 'Asia/Tokyo', sources: [`${EPGSHARE}JP2.xml.gz`], lineupOnly: true },
 ];
 
 export const COUNTRY_BY_CODE = Object.fromEntries(COUNTRIES.map((c) => [c.code, c]));

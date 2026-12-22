@@ -1,6 +1,6 @@
 # CineGuide — Guida TV
 
-App per iOS e Android (React + Vite + Capacitor 7) con la guida TV di 17 paesi, promemoria, serie seguite, voti,
+App per iOS e Android (React + Vite + Capacitor 8) con la guida TV di 29 paesi, promemoria, serie seguite, voti,
 condivisione, 6 lingue (IT, EN, ES, FR, DE, PT), pubblicità AdMob e acquisto unico **CineGuide Pro 2,99 €** senza pubblicità.
 
 ## Architettura
@@ -17,6 +17,12 @@ GitHub Actions (ogni 6 ore)                         App (iOS / Android / web)
   su GitHub Pages anche la versione web (per i link condivisi) e le pagine legali (`public/legal`).
 - **Canali**: i canali principali di ogni paese sono in `scripts/epg/lineups.mjs` (ordine, numero telecomando, gratuito/pay).
   Per aggiungere un canale o un alias basta modificare quel file. I canali per adulti vengono esclusi automaticamente.
+  La generazione stampa, per ogni paese, i canali della lineup non trovati nel feed (`lineup senza dati`).
+  Con `lineupOnly: true` in `src/data/countries.js` il paese mostra solo i canali della lineup (feed con molti canali esteri).
+- **Aggiornamenti**: `public/app-config.json` (pubblicato su GitHub Pages) con `minVersion` e `latestVersion`.
+  Le versioni sotto `minVersion` mostrano un avviso bloccante "Aggiornamento necessario" (dalla 1.0.4 in poi):
+  alzarlo quando una versione va ritirata, ad esempio per un problema con le norme AdMob.
+  Su Android l'aggiornamento usa Play In-App Updates (`@capawesome/capacitor-app-update`).
 - **Notifiche**: `@capacitor/local-notifications` (promemoria + avvisi automatici per le serie seguite, max 60 in coda).
 - **Pubblicità**: `@capacitor-community/admob` con consenso GDPR (UMP) e App Tracking Transparency su iOS.
 - **Pro**: `cordova-plugin-purchase`, prodotto non consumabile `com.ikonet.cineguide.pro`.

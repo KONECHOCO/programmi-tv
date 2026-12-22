@@ -39,16 +39,21 @@ function decode(s) {
     .trim();
 }
 
+// Lettere giapponesi (kana e kanji) mantenute nel nome normalizzato, così i canali di JP restano distinguibili.
+const CJK = '\u3040-\u30ff\u3400-\u9fff\uff66-\uff9f';
+const NOT_NAME_CHAR = new RegExp(`[^a-z0-9!+${CJK}]+`, 'g');
+
 export function normalizeName(name) {
   return String(name)
-    .normalize('NFD')
+    .normalize('NFKD') // NFKD: anche i caratteri a larghezza piena giapponesi (ＢＳ → BS)
     .replace(/[̀-ͯ]/g, '')
     .toLowerCase()
+    .replace(/^\s*\[[^\]]*\]\s*/, ' ') // prefisso tipo "[SVT1HD] " del feed svedese
     .replace(/\(.*?\)/g, ' ')
     .replace(/\.(it|uk|us|de|fr|es|pt|br|mx|ar|nl|be|at|ch|ie|ca|au)$/g, ' ')
     .replace(/\b(f?hd|uhd|sd|4k|hevc|tv hd)\b/g, ' ')
     .replace(/\b\d{3,4}\b/g, ' ') // numeri di posizione tipo "(101)" o ".5021"
-    .replace(/[^a-z0-9!+]+/g, '')
+    .replace(NOT_NAME_CHAR, '')
     .replace(/!$/, '');
 }
 
@@ -115,6 +120,8 @@ const FICTION = /drammatic|dramma|dram|azione|avventura|aventura|biografic|fanta
 const SHOW = /show|entertainment|talk|reality|quiz|game|variet|magazin|magacin|cucina|cooking|cocina|culinaria|koch|lifestyle|unterhaltung|divertissement|entretenimiento|entretenimento|intrattenimento|variedades|gesprach|entrevista|humor|espetaculo|ocio/;
 // Contenuti per adulti: canali e programmi esclusi (linee guida App Store 1.1 / Google Play).
 const ADULT = /erotic|erotik|erotico|xxx|porn|adult|hustler|playboy|penthouse|dorcel|redlight|brazzers|vivid|private tv|pink ?x|sexy|hot ?club/i;
+// Canali per adulti giapponesi (i nomi non contengono parole latine riconoscibili).
+const ADULT_JP = /プレイボーイ|レッドチェリー|チェリーボム|ミッドナイト・ブルー|パラダイステレビ|Ｖ☆パラダイス|V☆パラダイス|AV王|ヌーヴェルパラダイス|バニラスカイ|ダイナマイトTV|刺激ストロング|レインボーチャンネル|ＶＥＮＵＳ|フラミンゴ|アダルト/;
 
 function detectGenre(categories, { ep, minutes }) {
   const cats = categories.map((c) => c.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/-/g, '').trim());
@@ -255,7 +262,7 @@ function selectChannels(country, feed, logoIndex) {
     const progs = feed.programmes.get(id) || [];
     if (progs.length < MIN_PROGRAMMES) continue;
     // Canale per adulti se il nome lo indica o se almeno il 20% dei programmi lo è.
-    if (ADULT.test(ch.name) || ADULT.test(id) || (feed.adultCount.get(id) || 0) > progs.length * 0.25) continue;
+    if (ADULT.test(ch.name) || ADULT.test(id) || ADULT_JP.test(ch.name) || (feed.adultCount.get(id) || 0) > progs.length * 0.25) continue;
     const norm = normalizeName(ch.name);
     const normId = normalizeName(id.replace(/\./g, ' '));
     const noPrefix = norm.replace(/^canal(?=[a-z])/, ''); // "Canal Telefe" -> "telefe"
@@ -272,10 +279,13 @@ function selectChannels(country, feed, logoIndex) {
   }
   const all = [...best.values()];
   const matched = all.filter((c) => c.entry).sort((a, b) => a.entry.order - b.entry.order);
+  const missing = lineup.filter((l) => !matched.some((c) => c.entry === l)).map((l) => l.name);
+  if (missing.length) console.log(`  [${country.code}] lineup senza dati (${missing.length}/${lineup.length}): ${missing.join(', ')}`);
   // Altri canali: i più completi (programmi con descrizione), fino al limite, poi in ordine alfabetico.
   const richness = (c) => c.progs.filter((p) => p.d).length + c.progs.length * 0.2 + (c.ch.icon ? 5 : 0);
+  // lineupOnly: feed con molti canali esteri o regionali (es. JP, NO, IN): solo i canali della lineup.
   const others = all
-    .filter((c) => !c.entry)
+    .filter((c) => !c.entry && !country.lineupOnly)
     .sort((a, b) => richness(b) - richness(a))
     .slice(0, Math.max(0, MAX_CHANNELS - matched.length))
     .sort((a, b) => a.ch.name.localeCompare(b.ch.name));
@@ -284,6 +294,7 @@ function selectChannels(country, feed, logoIndex) {
   const usedIds = new Set();
   return chosen.map((c) => {
     const name = c.entry?.name || c.ch.name
+      .replace(/^\s*\[[^\]]*\]\s*/, '') // "[TV4FAKT] TV4 Fakta"
       .replace(/\s*\((\d+|[A-Z][a-z]+( [A-Z][a-z]+)?)\)\s*$/, '') // "(101)", "(Argentina)"
       .replace(/\s+(F?HD|UHD)$/i, '')
       .trim();

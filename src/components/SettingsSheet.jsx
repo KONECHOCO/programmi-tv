@@ -3,6 +3,7 @@ import { ChevronRight, Crown, ExternalLink, AlarmClock } from 'lucide-react';
 import { InAppReview } from '@capacitor-community/in-app-review';
 import { useApp } from '../state/AppState';
 import { COUNTRIES } from '../data/countries';
+import { APP_VERSION } from '../services/update';
 import { LANGUAGES } from '../i18n/translations';
 import { isNative, platform, SITE_URL, STORE_URLS } from '../services/platform';
 import { adsSupported, isPrivacyOptionsRequired, showPrivacyOptions } from '../services/ads';
@@ -145,7 +146,7 @@ export default function SettingsSheet({ onClose, onOpenPro, availableCountries }
       <div className="mt-6 text-[12px] text-muted leading-relaxed">
         <div className="font-semibold text-fg mb-1">{t('dataSources')}</div>
         {t('dataSourcesText')}
-        <div className="mt-3">CineGuide · {t('version')} {import.meta.env.VITE_APP_VERSION || '1.0.2'}</div>
+        <div className="mt-3">CineGuide · {t('version')} {APP_VERSION}</div>
       </div>
     </Sheet>
   );
